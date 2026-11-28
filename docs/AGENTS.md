@@ -41,6 +41,8 @@ values ('acme', 'Acme Bakery', 'widget', '{acmebakery.com,www.acmebakery.com}',
 
 Then fill in the knowledge (the client can do this from **Assistant** in the editor for add-ons). Settings: `assistant_name`, `business_name`, `greeting`, `suggestions[]`, `about`, `knowledge`, `faqs[{q,a}]`, `instructions`, `booking_url`, `booking_label`, `contact_phone`, `lead_email`, `collect_leads`, `color`, `position`, `launcher_label`, `privacy_url`.
 
+Live hotel rates: `rate_sources: [{name, url}]` (SRCS only; editors can't change it) adds a `check_rates` tool that reads the hotel's Olive `stay.` page (`/index.md?checkin&checkout&adults&children`) at chat time and gives the assistant prices, availability and the booking-link template. Only hosts in `AGENT_RATE_HOSTS` (default `stay.hotelesantarosa.com,stay.arthousesantarosa.com`) can be fetched.
+
 Per-agent columns only SRCS changes: `domains`, `model` (default `AGENT_MODEL`), `monthly_message_cap` (default 3,000 visitor messages), `active`.
 
 ## Environment (srcs-cms on Vercel)

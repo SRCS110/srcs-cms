@@ -103,3 +103,31 @@ test('usage cost uses Haiku 5.5 list prices', async () => {
   const c = usageCost([{ input_tokens: 1_000_000, output_tokens: 1_000_000, cache_write_tokens: 0, cache_read_tokens: 1_000_000 }]);
   assert.equal(c.usd, 0.61);
 });
+
+test('rate sources are limited to allowed hosts and editors cannot add them', async () => {
+  const { cleanRateSources } = await import('../lib/agent.js');
+  const r = cleanRateSources([{ name: 'Hotel E', url: 'https://stay.hotelesantarosa.com/x' }, { name: 'Evil', url: 'https://evil.com' }, { name: 'Local', url: 'http://stay.arthousesantarosa.com' }]);
+  assert.deepEqual(r, [{ name: 'Hotel E', url: 'https://stay.hotelesantarosa.com' }]);
+});
+
+test('stay dates are validated', async () => {
+  const { stayQuery } = await import('../lib/agent.js');
+  assert.equal(String(stayQuery({ checkin: '2026-12-11', checkout: '2026-12-13', adults: 2 }, '2026-11-28')), 'checkin=2026-12-11&checkout=2026-12-13&adults=2');
+  assert.throws(() => stayQuery({ checkin: '2026-11-01', checkout: '2026-11-03' }, '2026-11-28'));
+  assert.throws(() => stayQuery({ checkin: '2026-12-11', checkout: '2026-12-10' }, '2026-11-28'));
+  assert.throws(() => stayQuery({ checkin: '2026-12-01', checkout: '2027-01-15' }, '2026-11-28'));
+  assert.equal(String(stayQuery({}, '2026-11-28')), '');
+});
+
+test('check_rates tool fetches the trimmed rate page', async () => {
+  const { tools: t, runTurn: run } = await import('../lib/agent.js');
+  const hotel = { ...agent, settings: cleanSettings({ business_name: 'Stay', rate_sources: [{ name: 'Hotel E', url: 'https://stay.hotelesantarosa.com' }] }) };
+  assert.ok(t(hotel).some((x) => x.name === 'check_rates'));
+  assert.ok(systemPrompt(hotel, null).some((b) => b.text.startsWith('Today is')));
+  let seen;
+  const fake = async (req) => req.messages.length === 1
+    ? { stop_reason: 'tool_use', content: [{ type: 'tool_use', id: 'r1', name: 'check_rates', input: { hotel: 'Hotel E' } }] }
+    : (seen = req.messages.at(-1).content[0].content, { stop_reason: 'end_turn', content: [{ type: 'text', text: 'From $120.' }] });
+  await run(hotel, [{ role: 'user', content: 'rates?' }], null, { check_rates: async (src) => `ok ${src.url}` }, fake);
+  assert.equal(seen, 'ok https://stay.hotelesantarosa.com');
+});
