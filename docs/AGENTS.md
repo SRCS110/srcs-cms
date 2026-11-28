@@ -69,7 +69,7 @@ Clients pay $199/month plus AI usage at cost. Each reply stores its token counts
 
 ## Cost and abuse controls
 
-Each request is bounded: business info capped at 40,000 characters (about 10K tokens, far below Haiku 5.5's 100K higher-price tier), chat history at 12 turns / 8,000 characters, visitor messages at 1,000 characters, replies at 400 tokens, at most 3 model calls per message. Only allow-listed models run.
+Each request is bounded: business info capped at 40,000 characters (about 10K tokens, far below Haiku 5.5's 100K higher-price tier), chat history at 12 turns / 8,000 characters, visitor messages at 1,000 characters, replies at 700 tokens (thinking off; `AGENT_THINKING=adaptive` turns it on), at most 3 model calls per message. Only allow-listed models run.
 
 Volume is bounded in layers, checked before any AI call: Turnstile human check per chat (when keys are set) → per visitor IP (20/hour, 60/day) → per chat (30) → per assistant per day (300) and month (3,000) → all assistants per day (2,000) → `AGENT_DISABLED`. Limits that trip email SRCS once a day.
 

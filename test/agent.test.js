@@ -131,3 +131,8 @@ test('check_rates tool fetches the trimmed rate page', async () => {
   await run(hotel, [{ role: 'user', content: 'rates?' }], null, { check_rates: async (src) => `ok ${src.url}` }, fake);
   assert.equal(seen, 'ok https://stay.hotelesantarosa.com');
 });
+
+test('thinking is off by default so short replies are not empty', async () => {
+  const { thinkingParam } = await import('../lib/agent.js');
+  assert.deepEqual(thinkingParam(), { thinking: { type: 'disabled' } });
+});
