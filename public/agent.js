@@ -46,7 +46,7 @@
         if (m.index > last) into.append(line.slice(last, m.index));
         const t = m[0];
         if (t.startsWith('**')) into.append(h('strong', {}, t.slice(2, -2)));
-        else into.append(h('a', { href: t, target: '_blank', rel: 'noopener noreferrer' }, t.replace(/^https:\/\/(www\.)?/, '').replace(/\/$/, '')));
+        else into.append(h('a', { href: t, target: '_blank', rel: 'noopener noreferrer' }, (() => { const d = t.replace(/^https:\/\/(www\.)?/, '').replace(/\/$/, ''); return d.length > 40 ? d.split(/[/?#]/)[0] + ' ↗' : d; })()));
         last = m.index + t.length;
       }
       if (last < line.length) into.append(line.slice(last));
