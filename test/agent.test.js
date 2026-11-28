@@ -116,7 +116,7 @@ test('stay dates are validated', async () => {
   assert.throws(() => stayQuery({ checkin: '2026-11-01', checkout: '2026-11-03' }, '2026-11-28'));
   assert.throws(() => stayQuery({ checkin: '2026-12-11', checkout: '2026-12-10' }, '2026-11-28'));
   assert.throws(() => stayQuery({ checkin: '2026-12-01', checkout: '2027-01-15' }, '2026-11-28'));
-  assert.equal(String(stayQuery({}, '2026-11-28')), '');
+  assert.equal(String(stayQuery({}, '2026-11-28')), 'adults=2');
 });
 
 test('check_rates tool fetches the trimmed rate page', async () => {
@@ -135,4 +135,15 @@ test('check_rates tool fetches the trimmed rate page', async () => {
 test('thinking is off by default so short replies are not empty', async () => {
   const { thinkingParam } = await import('../lib/agent.js');
   assert.deepEqual(thinkingParam(), { thinking: { type: 'disabled' } });
+});
+
+test('stays default to 2 adults and stay. links never reach visitors', async () => {
+  const { stayQuery, scrubRateLinks, cleanRateSources } = await import('../lib/agent.js');
+  assert.equal(stayQuery({ checkin: '2026-12-11', checkout: '2026-12-13' }, '2026-11-28').get('adults'), '2');
+  assert.equal(stayQuery({}, '2026-11-28').get('adults'), '2');
+  const src = cleanRateSources([{ name: 'Hotel E', url: 'https://stay.hotelesantarosa.com', book: 'https://hotelesantarosa.com/rooms/' }]);
+  assert.equal(src[0].book, 'https://hotelesantarosa.com/rooms/');
+  const t = scrubRateLinks('See https://stay.hotelesantarosa.com/?checkin=2026-12-11&adults=2 or https://hotelesantarosa.com/rooms/#/hotele/DLXK/?startDate=2026-12-11', src);
+  assert.ok(!t.includes('stay.hotelesantarosa.com'));
+  assert.ok(t.includes('https://hotelesantarosa.com/rooms/#/hotele/DLXK/'));
 });
