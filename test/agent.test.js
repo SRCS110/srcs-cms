@@ -116,7 +116,7 @@ test('stay dates are validated', async () => {
   assert.throws(() => stayQuery({ checkin: '2026-11-01', checkout: '2026-11-03' }, '2026-11-28'));
   assert.throws(() => stayQuery({ checkin: '2026-12-11', checkout: '2026-12-10' }, '2026-11-28'));
   assert.throws(() => stayQuery({ checkin: '2026-12-01', checkout: '2027-01-15' }, '2026-11-28'));
-  assert.equal(String(stayQuery({}, '2026-11-28')), '');
+  assert.equal(String(stayQuery({}, '2026-11-28')), 'adults=2');
 });
 
 test('check_rates tool fetches the trimmed rate page', async () => {
@@ -135,4 +135,29 @@ test('check_rates tool fetches the trimmed rate page', async () => {
 test('thinking is off by default so short replies are not empty', async () => {
   const { thinkingParam } = await import('../lib/agent.js');
   assert.deepEqual(thinkingParam(), { thinking: { type: 'disabled' } });
+});
+
+test('stays default to 2 adults and stay. links never reach visitors', async () => {
+  const { stayQuery, scrubRateLinks, cleanRateSources } = await import('../lib/agent.js');
+  assert.equal(stayQuery({ checkin: '2026-12-11', checkout: '2026-12-13' }, '2026-11-28').get('adults'), '2');
+  assert.equal(stayQuery({}, '2026-11-28').get('adults'), '2');
+  const src = cleanRateSources([{ name: 'Hotel E', url: 'https://stay.hotelesantarosa.com', book: 'https://hotelesantarosa.com/rooms/' }]);
+  assert.equal(src[0].book, 'https://hotelesantarosa.com/rooms/');
+  const t = scrubRateLinks('See https://stay.hotelesantarosa.com/?checkin=2026-12-11&adults=2 or https://hotelesantarosa.com/rooms/#/hotele/DLXK/?startDate=2026-12-11', src);
+  assert.ok(!t.includes('stay.hotelesantarosa.com'));
+  assert.ok(t.includes('https://hotelesantarosa.com/rooms/#/hotele/DLXK/'));
+});
+
+test('booking links with a wrong room code fall back to the full room list', async () => {
+  const { scrubRateLinks, cleanRateSources } = await import('../lib/agent.js');
+  const src = cleanRateSources([
+    { name: 'Hotel E', url: 'https://stay.hotelesantarosa.com', book: 'https://hotelesantarosa.com/rooms/', codes: ['DLXQ', 'DQADA', 'STDKNG', 'DLXK', 'PREK'] },
+    { name: 'Art House', url: 'https://stay.arthousesantarosa.com', book: 'https://arthousesantarosa.com/Accommodations/', codes: ['CQ', 'DQ', 'CK', 'STKUM', 'STKU', 'AKCM', 'AKC', 'AKG'] },
+  ]);
+  const ok = 'https://hotelesantarosa.com/rooms/#/hotele/DLXK/?startDate=2026-12-18&endDate=2026-12-20&adults=2';
+  assert.equal(scrubRateLinks(ok, src), ok);
+  assert.equal(scrubRateLinks('https://hotelesantarosa.com/rooms/#/hotele/CK/?startDate=2026-12-18', src), 'https://hotelesantarosa.com/rooms/#/hotele/?startDate=2026-12-18');
+  assert.equal(scrubRateLinks('https://arthousesantarosa.com/Accommodations/#/arthouse/STUDIO/?adults=2', src), 'https://arthousesantarosa.com/Accommodations/#/arthouse/?adults=2');
+  const ah = 'https://arthousesantarosa.com/Accommodations/#/arthouse/AKG/?adults=2';
+  assert.equal(scrubRateLinks(ah, src), ah);
 });
