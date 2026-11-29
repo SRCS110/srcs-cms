@@ -147,3 +147,17 @@ test('stays default to 2 adults and stay. links never reach visitors', async () 
   assert.ok(!t.includes('stay.hotelesantarosa.com'));
   assert.ok(t.includes('https://hotelesantarosa.com/rooms/#/hotele/DLXK/'));
 });
+
+test('booking links with a wrong room code fall back to the full room list', async () => {
+  const { scrubRateLinks, cleanRateSources } = await import('../lib/agent.js');
+  const src = cleanRateSources([
+    { name: 'Hotel E', url: 'https://stay.hotelesantarosa.com', book: 'https://hotelesantarosa.com/rooms/', codes: ['DLXQ', 'DQADA', 'STDKNG', 'DLXK', 'PREK'] },
+    { name: 'Art House', url: 'https://stay.arthousesantarosa.com', book: 'https://arthousesantarosa.com/Accommodations/', codes: ['CQ', 'DQ', 'CK', 'STKUM', 'STKU', 'AKCM', 'AKC', 'AKG'] },
+  ]);
+  const ok = 'https://hotelesantarosa.com/rooms/#/hotele/DLXK/?startDate=2026-12-18&endDate=2026-12-20&adults=2';
+  assert.equal(scrubRateLinks(ok, src), ok);
+  assert.equal(scrubRateLinks('https://hotelesantarosa.com/rooms/#/hotele/CK/?startDate=2026-12-18', src), 'https://hotelesantarosa.com/rooms/#/hotele/?startDate=2026-12-18');
+  assert.equal(scrubRateLinks('https://arthousesantarosa.com/Accommodations/#/arthouse/STUDIO/?adults=2', src), 'https://arthousesantarosa.com/Accommodations/#/arthouse/?adults=2');
+  const ah = 'https://arthousesantarosa.com/Accommodations/#/arthouse/AKG/?adults=2';
+  assert.equal(scrubRateLinks(ah, src), ah);
+});
