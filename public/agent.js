@@ -114,7 +114,7 @@
     .foot{font-size:11.5px;color:#6B6660;text-align:center;padding:0 12px 10px;background:#fff}
     .foot a{color:inherit}
     .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-    @media (max-width:520px){header .size{display:none}.float,.full{inset:0;width:100%;height:100%;border-radius:0;bottom:0;transform:none}.scrim{display:none}.launch{bottom:14px}.right{right:14px}.left{left:14px}}
+    @media (max-width:520px){header .size{display:none}.float,.full{inset:0;left:0;right:0;top:0;bottom:0;width:100%;max-width:100vw;height:100%;height:100dvh;border-radius:0;border:0;transform:none;box-shadow:none}.scrim{display:none}.launch{bottom:calc(14px + env(safe-area-inset-bottom))}.launch.right{right:14px}.launch.left{left:14px}textarea{font-size:16px}header{padding-top:calc(14px + env(safe-area-inset-top));padding-right:calc(10px + env(safe-area-inset-right))}.log{padding-left:14px;padding-right:14px}.msg{max-width:88%}form{padding:10px 12px}.foot{padding-bottom:calc(10px + env(safe-area-inset-bottom))}.panel,.log{overflow-x:hidden}}
     @media (prefers-reduced-motion:reduce){.dots i{animation:none}}
   `;
 
