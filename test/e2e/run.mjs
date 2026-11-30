@@ -202,12 +202,31 @@ try {
   assert.ok(await page.locator('[data-srcs-ed]').count() > 0);
   log('preview toggle');
 
-  // mobile layout: bar fits
+  // left tools panel: contents list jumps to an area, collapses to a rail
+  await page.waitForTimeout(300);
+  const sideBox = await bar.boundingBox();
+  assert.ok(sideBox.x === 0 && sideBox.width >= 260, 'tools panel on the left');
+  const pad = await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).paddingLeft));
+  assert.ok(pad >= 260, 'page is pushed right of the tools panel');
+  await page.locator('.bar .list button').first().click();
+  assert.equal(await page.locator('[data-srcs-ed="sel"]').count(), 1, 'list click selects the area');
+  await page.locator('.bar .shead .ib').click();
+  await page.waitForTimeout(300);
+  assert.ok((await bar.boundingBox()).width <= 60, 'collapses to a rail');
+  await page.locator('.bar .shead .ib').click();
+  await page.waitForTimeout(300);
+  assert.ok((await bar.boundingBox()).width >= 260, 'expands again');
+  log('left tools panel: list, collapse, expand');
+
+  // mobile layout: tools open as a drawer
   await page.setViewportSize({ width: 390, height: 844 });
+  await page.locator('.sfab').click();
+  await page.waitForTimeout(300);
   const box = await bar.boundingBox();
-  assert.ok(box.width <= 390 && box.x >= 0, 'bar fits on a phone');
-  log('bar fits a 390px phone screen');
+  assert.ok(box.width <= 390 && box.x >= 0, 'tools drawer fits on a phone');
+  log('tools drawer fits a 390px phone screen');
   await page.screenshot({ path: 'test/.tmp/mobile.png' });
+  await page.keyboard.press('Escape');
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.screenshot({ path: 'test/.tmp/desktop.png' });
 

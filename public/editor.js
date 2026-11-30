@@ -129,22 +129,67 @@
     html.srcs-on img[data-srcs-ed],html.srcs-on [data-srcs-kind="list"]{cursor:pointer!important}
     html.srcs-on [data-srcs-kind="list"]>*{outline:1px dotted rgba(196,98,58,.35);outline-offset:2px}
     html.srcs-on [data-srcs-ed]:focus{outline:2px solid #C4623A!important}
-    html.srcs-on{scroll-padding-bottom:120px}
-    body.srcs-pad{padding-bottom:96px!important}
+    html.srcs-on{scroll-padding-bottom:40px}
+    @media (min-width:761px){html.srcs-side{padding-left:var(--srcs-side,280px)!important}}
   `;
 
   const uiCss = `
     :host{all:initial}
     *{box-sizing:border-box;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
     .layer{position:fixed;inset:0;pointer-events:none;z-index:2147483646}
-    .bar{pointer-events:auto;position:fixed;left:8px;right:8px;bottom:16px;margin:0 auto;width:max-content;max-width:calc(100vw - 16px);display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px;background:#111;color:#FBF8F4;padding:8px 8px 8px 14px;box-shadow:0 14px 36px rgba(17,17,17,.3);font-size:13px}
+    .side{pointer-events:auto;position:fixed;top:0;left:0;bottom:0;width:280px;background:#111;color:#FBF8F4;display:flex;flex-direction:column;box-shadow:10px 0 30px rgba(17,17,17,.16);font-size:13px;transition:width .18s,transform .2s;overflow:hidden}
+    .side.mini{width:56px}
+    .side.mini .full,.side.mini .lbl,.side.mini .mark{display:none!important}
+    .mini-only{display:none!important}
+    .side.mini .mini-only{display:flex!important}
+    .shead{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 8px 10px 16px;border-bottom:1px solid #262626;min-height:56px;flex:none}
+    .side.mini .shead{padding:10px 0;justify-content:center}
     .mark{display:flex;align-items:center;gap:8px;font-weight:600;letter-spacing:.08em;font-size:11px;color:#CFC8BE}
-    .seg{display:flex;background:#262626;padding:3px}
-    .seg button{background:transparent;color:#CFC8BE;border:0;padding:7px 12px;font-size:13px;cursor:pointer;min-height:34px}
+    .ib{border:0;background:none;color:#CFC8BE;width:38px;height:38px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
+    .ib:hover{color:#fff;background:#262626}
+    .seg{display:grid;grid-template-columns:1fr 1fr;background:#262626;padding:3px;margin:14px 16px 0;flex:none}
+    .seg button{display:flex;align-items:center;justify-content:center;gap:6px;background:transparent;color:#CFC8BE;border:0;padding:7px 10px;font-size:13px;cursor:pointer;min-height:34px}
     .seg button[aria-pressed="true"]{background:#FBF8F4;color:#111}
-    .label{color:#CFC8BE;min-width:150px;max-width:260px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .label .over{color:#F3A07A;font-weight:600}
-    .count{min-width:72px}
+    .side.mini .seg{grid-template-columns:1fr;margin:8px 8px 0;gap:2px;background:none;padding:0}
+    .side.mini .seg button{min-height:40px}
+    .side.mini .seg button[aria-pressed="true"]{background:#262626;color:#fff}
+    .sec{padding:14px 16px;border-bottom:1px solid #262626;display:flex;flex-direction:column;gap:10px;flex:none}
+    .sec h3{margin:0;font-size:10.5px;letter-spacing:.14em;font-weight:600;color:#8F877C;display:flex;justify-content:space-between}
+    .sec.grow{flex:1;min-height:0;padding-bottom:0;border-bottom:0}
+    .row2{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:30px}
+    .count{color:#FBF8F4}
+    .side .btn.primary{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:42px}
+    .side .btn.ghost{padding:6px 8px;min-height:30px;font-size:12px}
+    .side .pill{padding:5px 10px;font-size:12px}
+    .sel-name{color:#FBF8F4;font-size:14px;line-height:1.35;word-break:break-word}
+    .sel-name::first-letter{text-transform:uppercase}
+    .muted{color:#8F877C;font-size:12px;line-height:1.5}
+    .over{color:#F3A07A;font-weight:600}
+    .tag{display:inline-block;font-size:10.5px;letter-spacing:.06em;color:#CFC8BE;background:#262626;padding:3px 7px;margin-right:6px}
+    .find{width:100%;background:#1C1C1C;border:1px solid #333;color:#FBF8F4;padding:8px 10px;font-size:13px}
+    .find:focus{outline:1px solid #C4623A;border-color:#C4623A}
+    .list{flex:1;overflow:auto;min-height:60px;margin:0 -8px;padding:0 0 10px}
+    .list button{display:flex;width:100%;align-items:center;gap:9px;background:none;border:0;color:#CFC8BE;padding:7px 8px;cursor:pointer;text-align:left;font-size:13px;min-height:36px}
+    .list button:hover{background:#1E1E1E;color:#fff}
+    .list button[aria-current="true"]{background:#262626;color:#fff;box-shadow:inset 2px 0 #C4623A}
+    .list .ti{color:#7A736A;flex:none;display:flex}
+    .list .nm{flex:1;min-width:0;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .list .nm::first-letter{text-transform:uppercase}
+    .dot{width:7px;height:7px;border-radius:50%;background:#E08A63;flex:none}
+    .fill{flex:1}
+    .nav{display:flex;flex-direction:column;padding:6px 8px;flex:none}
+    .nav.top{border-top:1px solid #262626}
+    .nav button{display:flex;align-items:center;gap:10px;background:none;border:0;color:#CFC8BE;padding:8px 10px;font-size:13px;cursor:pointer;min-height:38px;text-align:left;position:relative}
+    .nav button:hover,.nav button[aria-pressed="true"]{background:#262626;color:#fff}
+    .nav button[disabled]{opacity:.4;cursor:default;background:none}
+    .side.mini .nav button{justify-content:center;padding:8px 0}
+    .nav button.pubi{color:#fff;background:#C4623A;margin-bottom:4px}
+    .nav button.pubi:hover{background:#A24C29}
+    .nav button.pubi[disabled]{background:#262626;color:#CFC8BE}
+    .badge{position:absolute;top:2px;right:4px;background:#FBF8F4;color:#111;font-size:10px;min-width:16px;height:16px;border-radius:8px;padding:0 4px;display:flex;align-items:center;justify-content:center;font-weight:700}
+    .sfoot{border-top:1px solid #262626}
+    .sfab{pointer-events:auto;position:fixed;left:12px;bottom:12px;background:#111;color:#FBF8F4;border:0;padding:11px 14px;font-size:13px;cursor:pointer;box-shadow:0 10px 28px rgba(17,17,17,.28);display:none;gap:8px;align-items:center;min-height:44px}
+    .sfab b{background:#C4623A;color:#fff;font-size:11px;padding:2px 7px;border-radius:9px}
     .btn{border:1px solid #444;background:none;color:#FBF8F4;padding:8px 12px;font-size:13px;cursor:pointer;min-height:38px}
     .btn:hover{border-color:#777}
     .btn.ghost{border-color:transparent;color:#CFC8BE}
@@ -205,7 +250,7 @@
     .dialog button{border:1px solid #D9D2C7;background:#fff;padding:10px 14px;font-size:13px;cursor:pointer;min-height:40px;color:#111}
     .dialog button.go{background:#C4623A;border-color:#C4623A;color:#fff}
     .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-    @media (max-width:640px){.label,.mark{display:none}.bar{bottom:8px;gap:6px;padding:6px}.btn{padding:8px 10px}.btn.primary{padding:8px 14px}}
+    @media (max-width:760px){.side,.side.mini{width:min(300px,88vw);transform:translateX(-104%)}.side.open{transform:none}.sfab{display:flex}}
   `;
 
   const logo = () => {
@@ -218,6 +263,32 @@
     return svg;
   };
 
+  const ICONS = {
+    collapse: 'M15 6l-6 6 6 6', expand: 'M9 6l6 6-6 6', close: 'M6 6l12 12M18 6L6 18',
+    edit: 'M4 20h4L19 9l-4-4L4 16v4z', eye: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',
+    publish: 'M12 16V4M7 9l5-5 5 5M5 20h14', history: 'M3 12a9 9 0 1 0 3-6.7M3 4v5h5M12 7v5l3 2',
+    team: 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c0-4 3-6 7-6s7 2 7 6M16 3.5a4 4 0 0 1 0 7.5M18 15c2.5.6 4 2.6 4 6',
+    chat: 'M4 5h16v11H9l-5 4V5z', done: 'M5 12l5 5 9-10', out: 'M14 4h5v16h-5M10 8l-4 4 4 4M6 12h11',
+    menu: 'M4 7h16M4 12h16M4 17h16', reset: 'M4 12a8 8 0 1 0 2.3-5.7M4 4v4h4',
+    text: 'M5 6h14M12 6v13', rich: 'M4 6h16M4 11h16M4 16h10', link: 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1',
+    image: 'M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 5M15 9.5a1 1 0 1 0 0-.1', list: 'M9 6h11M9 12h11M9 18h11M4.5 6h.5M4.5 12h.5M4.5 18h.5',
+  };
+  const icon = (name, size = 18) => {
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    for (const [k, v] of Object.entries({ width: size, height: size, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': '1.8', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' })) svg.setAttribute(k, String(v));
+    const p = document.createElementNS(ns, 'path'); p.setAttribute('d', ICONS[name]); svg.append(p);
+    return svg;
+  };
+  const TYPE_NAME = { text: 'Text', rich: 'Formatted text', link: 'Button / link', image: 'Image', list: 'List', item: 'List item' };
+  const TYPE_HINT = {
+    text: 'Type directly on the page.',
+    rich: 'Type on the page. Select words to bold, italicize or link them.',
+    link: 'Edit the words on the page; set where it goes in the box above it.',
+    image: 'Use the box below the image to replace it or update its description.',
+    item: 'Use the box above the item to move, duplicate or delete it.',
+  };
+
   // ---------------------------------------------------------------- state
   const S = {
     mode: 'off',          // off | idle | edit | preview
@@ -227,7 +298,20 @@
     status: 'idle',       // idle | saving | building | live | failed
     commit: null,
     panel: null,          // history | team | agent | null
+    collapsed: (() => { try { return localStorage.getItem('srcs-cms:side') === '1'; } catch { return false; } })(),
+    drawer: false,        // phones: tools panel open
+    find: '',
   };
+
+  const narrow = () => matchMedia('(max-width:760px)').matches;
+  const mini = () => !narrow() && (S.collapsed || S.mode === 'preview');
+  const sideWidth = () => (narrow() ? 0 : mini() ? 56 : 280);
+  function applyLayout(on) {
+    const de = document.documentElement;
+    de.classList.toggle('srcs-side', on);
+    if (on) de.style.setProperty('--srcs-side', sideWidth() + 'px'); else de.style.removeProperty('--srcs-side');
+  }
+  addEventListener('resize', () => { if (S.mode === 'edit' || S.mode === 'preview') { applyLayout(true); renderBar(); } });
 
   // ---------------------------------------------------------------- region model
   const typeOf = (el) => {
@@ -359,7 +443,7 @@
     ui.toast = h('div', { class: 'toast' + (kind ? ' ' + kind : ''), role: 'status' }, msg);
     layer.append(ui.toast);
     const t = ui.toast;
-    t.style.bottom = (ui.bar ? ui.bar.offsetHeight + 28 : 24) + 'px';
+    if (ui.bar) { t.style.left = sideWidth() + 8 + 'px'; t.style.bottom = (narrow() ? 68 : 20) + 'px'; } else t.style.bottom = '24px';
     setTimeout(() => t.remove(), ms || (kind === 'error' ? 7000 : 3500));
   }
 
@@ -385,50 +469,145 @@
   }
 
   function clearUi() {
-    for (const k of ['fab', 'bar', 'pop', 'panel']) { ui[k]?.remove(); ui[k] = null; }
+    for (const k of ['fab', 'bar', 'sfab', 'pop', 'panel']) { ui[k]?.remove(); ui[k] = null; }
     S.panel = null;
   }
 
   function renderBar() {
-    ui.bar?.remove();
+    if (S.mode !== 'edit' && S.mode !== 'preview') return;
     const dirty = S.regions.filter(isDirty);
     dirty.forEach((r) => markDirty(r, true));
     S.regions.filter((r) => !dirty.includes(r)).forEach((r) => markDirty(r, false));
     const n = dirty.length;
     const role = S.session?.user?.role;
     const status = S.status;
+    const isMini = mini();
+    const phone = narrow();
 
-    let label;
-    if (S.mode === 'preview') label = 'Previewing as a visitor';
-    else if (S.sel) {
-      const r = S.sel.region;
-      const len = r.max && r.type === 'text' ? (r.el.textContent || '').trim().length : 0;
-      const base = S.sel.field ? `${labelFor(r)} › ${S.sel.field}` : labelFor(r);
-      label = h('span', {}, base, r.max ? h('span', { class: len > r.max ? 'over' : '' }, ` · ${len}/${r.max}`) : null, r.global ? ' · every page' : null);
-    } else label = S.regions.length ? 'Click any outlined area to edit' : 'Nothing on this page is editable';
+    // Keep the contents list scroll and the search box focus across re-renders.
+    const oldList = ui.bar?.querySelector('.list');
+    const keepScroll = oldList ? oldList.scrollTop : 0;
+    const findFocused = shadow.activeElement?.classList?.contains('find');
 
     const pill = status === 'saving' ? h('div', { class: 'pill busy', role: 'status' }, h('i'), 'Saving…')
-      : status === 'building' ? h('div', { class: 'pill busy', role: 'status' }, h('i'), 'Publishing · about a minute')
+      : status === 'building' ? h('div', { class: 'pill busy', role: 'status' }, h('i'), 'Publishing…')
       : status === 'live' ? h('div', { class: 'pill live', role: 'status' }, h('i'), 'Live')
       : status === 'failed' ? h('div', { class: 'pill fail', role: 'status' }, h('i'), 'Publish failed')
       : null;
+    const countText = n === 0 ? 'No changes' : n === 1 ? '1 change' : `${n} changes`;
+    const navBtn = (ic, label, onclick, attrs = {}) => h('button', { type: 'button', title: label, 'aria-label': attrs.badge ? `${label} (${attrs.badge})` : label, onclick, 'aria-pressed': attrs.pressed == null ? null : String(attrs.pressed), disabled: attrs.disabled || null, class: attrs.class || null },
+      icon(ic), h('span', { class: 'lbl' }, label), attrs.badge ? h('span', { class: 'badge mini-only', 'aria-hidden': 'true' }, String(attrs.badge)) : null);
 
-    ui.bar = h('div', { class: 'bar', role: 'toolbar', 'aria-label': 'Site editor' },
-      h('div', { class: 'mark' }, logo(), DEMO ? 'DEMO EDITOR' : 'EDITOR'),
+    // Selected item
+    let selBody;
+    if (S.mode === 'preview') selBody = h('div', { class: 'muted' }, 'Previewing as a visitor. Switch back to Edit to keep making changes.');
+    else if (S.sel) {
+      const r = S.sel.region;
+      const kind = S.sel.field ? S.sel.type : S.sel.type === 'item' ? 'item' : r.type;
+      const len = r.max && r.type === 'text' ? (r.el.textContent || '').trim().length : 0;
+      selBody = h('div', { style: 'display:flex;flex-direction:column;gap:8px' },
+        h('div', { class: 'sel-name' }, S.sel.field ? `${labelFor(r)} › ${S.sel.field.replace(/[-_]/g, ' ')}` : labelFor(r)),
+        h('div', {}, h('span', { class: 'tag' }, TYPE_NAME[kind] || 'Text'), r.global ? h('span', { class: 'tag' }, 'Every page') : null,
+          r.max ? h('span', { class: 'muted' + (len > r.max ? ' over' : '') }, `${len}/${r.max} characters`) : null),
+        h('div', { class: 'muted' }, TYPE_HINT[kind] || TYPE_HINT.text),
+        isDirty(r) && r.type !== 'list' ? h('div', {}, h('button', { class: 'btn ghost', type: 'button', onclick: () => resetRegion(r) }, icon('reset', 14), ' Undo changes to this')) : null);
+    } else selBody = h('div', { class: 'muted' }, S.regions.length ? 'Click any outlined area on the page, or pick one from the list below.' : 'Nothing on this page is editable.');
+
+    // Page contents
+    const list = h('div', { class: 'list', role: 'list', 'aria-label': 'Editable areas on this page' });
+    const fillList = () => {
+      const q = S.find.trim().toLowerCase();
+      list.replaceChildren();
+      const shown = S.regions.filter((r) => !q || labelFor(r).toLowerCase().includes(q) || (r.el.textContent || r.el.getAttribute('alt') || '').toLowerCase().includes(q));
+      for (const r of shown) {
+        list.append(h('button', { type: 'button', role: 'listitem', 'aria-current': S.sel?.region === r ? 'true' : null, title: (r.el.textContent || r.el.getAttribute('alt') || '').trim().slice(0, 140), onclick: () => jumpTo(r) },
+          h('span', { class: 'ti' }, icon(r.type === 'rich' ? 'rich' : r.type, 15)),
+          h('span', { class: 'nm' }, labelFor(r)),
+          isDirty(r) ? h('span', { class: 'dot', title: 'Changed' }) : null));
+      }
+      if (!shown.length) list.append(h('div', { class: 'muted', style: 'padding:8px' }, q ? 'No matches.' : 'Nothing to edit here.'));
+    };
+    fillList();
+    const find = h('input', { class: 'find', type: 'search', placeholder: 'Find on this page', 'aria-label': 'Find an editable area', value: S.find });
+    find.addEventListener('input', () => { S.find = find.value; fillList(); });
+
+    const collapseBtn = phone
+      ? h('button', { class: 'ib', type: 'button', 'aria-label': 'Close tools', title: 'Close', onclick: () => { S.drawer = false; renderBar(); } }, icon('close'))
+      : h('button', { class: 'ib', type: 'button', 'aria-label': isMini ? 'Expand tools' : 'Collapse tools', 'aria-expanded': String(!isMini), title: (isMini ? 'Expand' : 'Collapse') + ' (Ctrl/⌘+\\)', onclick: toggleSide }, icon(isMini ? 'expand' : 'collapse'));
+
+    const side = h('aside', { class: 'side bar' + (isMini ? ' mini' : '') + (phone && S.drawer ? ' open' : ''), 'aria-label': 'Site editor tools' },
+      h('div', { class: 'shead' }, h('div', { class: 'mark' }, logo(), DEMO ? 'DEMO EDITOR' : 'EDITOR'), collapseBtn),
       h('div', { class: 'seg' },
-        h('button', { type: 'button', 'aria-pressed': String(S.mode === 'edit'), onclick: () => setMode('edit') }, 'Edit'),
-        h('button', { type: 'button', 'aria-pressed': String(S.mode === 'preview'), onclick: () => setMode('preview') }, 'Preview')),
-      h('div', { class: 'label', 'aria-live': 'polite' }, label),
-      h('div', { class: 'count' }, n === 0 ? 'No changes' : n === 1 ? '1 change' : `${n} changes`),
-      n ? h('button', { class: 'btn ghost', type: 'button', onclick: discard }, 'Discard') : null,
-      h('button', { class: 'btn', type: 'button', onclick: () => openPanel('history') }, 'History'),
-      role === 'owner' || role === 'admin' ? h('button', { class: 'btn', type: 'button', onclick: () => openPanel('team') }, 'Team') : null,
-      S.session?.agent ? h('button', { class: 'btn', type: 'button', onclick: () => openPanel('agent') }, 'Assistant') : null,
-      pill,
-      status !== 'saving' ? h('button', { class: 'btn primary', type: 'button', disabled: n ? null : true, onclick: publish, title: 'Publish (Ctrl/⌘+S)' }, 'PUBLISH') : null,
-      h('button', { class: 'btn ghost', type: 'button', onclick: exitEdit, title: 'Stop editing' }, 'Done'),
-      DEMO ? null : h('button', { class: 'btn ghost', type: 'button', onclick: signOut }, 'Sign out'));
-    layer.append(ui.bar);
+        h('button', { type: 'button', title: 'Edit', 'aria-pressed': String(S.mode === 'edit'), onclick: () => setMode('edit') }, isMini ? icon('edit') : null, h('span', { class: 'lbl' }, 'Edit')),
+        h('button', { type: 'button', title: 'Preview', 'aria-pressed': String(S.mode === 'preview'), onclick: () => setMode('preview') }, isMini ? icon('eye') : null, h('span', { class: 'lbl' }, 'Preview'))),
+      h('div', { class: 'sec full', style: 'margin-top:4px' },
+        h('div', { class: 'row2' }, h('span', { class: 'count' }, countText), pill || (n ? h('button', { class: 'btn ghost', type: 'button', onclick: discard }, 'Discard') : null)),
+        status !== 'saving' ? h('button', { class: 'btn primary', type: 'button', disabled: n ? null : true, onclick: publish, title: 'Publish (Ctrl/⌘+S)' }, icon('publish', 16), 'PUBLISH') : null,
+        pill && n ? h('button', { class: 'btn ghost', type: 'button', onclick: discard, style: 'align-self:flex-start' }, 'Discard changes') : null),
+      h('div', { class: 'nav mini-only' },
+        navBtn('publish', 'Publish', publish, { class: 'pubi', disabled: !n || status === 'saving', badge: n || null })),
+      h('div', { class: 'sec full' }, h('h3', {}, 'SELECTED'), selBody),
+      h('div', { class: 'sec grow full' }, h('h3', {}, h('span', {}, 'ON THIS PAGE'), h('span', {}, String(S.regions.length))), S.regions.length > 6 ? find : null, list),
+      h('div', { class: 'fill mini-only' }),
+      h('div', { class: 'nav top' },
+        navBtn('history', 'History', () => openPanel('history'), { pressed: S.panel === 'history' }),
+        role === 'owner' || role === 'admin' ? navBtn('team', 'Team', () => openPanel('team'), { pressed: S.panel === 'team' }) : null,
+        S.session?.agent ? navBtn('chat', 'Assistant', () => openPanel('agent'), { pressed: S.panel === 'agent' }) : null),
+      h('div', { class: 'nav sfoot' },
+        navBtn('done', 'Done editing', exitEdit),
+        DEMO ? null : navBtn('out', 'Sign out', signOut)));
+
+    ui.bar?.remove();
+    ui.bar = side;
+    layer.append(side);
+    list.scrollTop = keepScroll;
+    if (findFocused) { find.focus(); find.setSelectionRange(find.value.length, find.value.length); }
+
+    ui.sfab?.remove(); ui.sfab = null;
+    if (phone && !S.drawer) {
+      ui.sfab = h('button', { class: 'sfab', type: 'button', 'aria-label': 'Open editor tools', onclick: () => { S.drawer = true; hidePop(); renderBar(); } },
+        icon('menu'), 'Editor', n ? h('b', {}, String(n)) : null);
+      layer.append(ui.sfab);
+    }
+  }
+
+  function toggleSide() {
+    if (S.mode === 'preview') { setMode('edit'); return; }
+    S.collapsed = !S.collapsed;
+    try { localStorage.setItem('srcs-cms:side', S.collapsed ? '1' : '0'); } catch {}
+    applyLayout(true);
+    renderBar();
+    if (ui.pop && ui.popFor) setTimeout(() => ui.pop && ui.popFor && place(ui.pop, ui.popFor), 200);
+  }
+
+  // Scrolls to an area from the tools list and selects it.
+  function jumpTo(r) {
+    if (S.mode !== 'edit') setMode('edit');
+    if (narrow()) S.drawer = false;
+    const el = r.type === 'list' ? (r.el.firstElementChild || r.el) : r.el;
+    el.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    const hit = r.type === 'list' ? locate(el) : { el: r.el, region: r, type: r.type };
+    if (!hit) return;
+    select(hit);
+    if (r.type === 'text' || r.type === 'rich' || r.type === 'link' || r.type === 'image') {
+      el.focus({ preventScroll: true });
+      if (r.type !== 'image') {
+        const range = document.createRange(); range.selectNodeContents(el); range.collapse(false);
+        const s = getSelection(); s.removeAllRanges(); s.addRange(range);
+      }
+    }
+  }
+
+  // Puts one area back to how it was when editing started (or since the last publish).
+  function resetRegion(r) {
+    const v = JSON.parse(r.orig);
+    for (const el of [r.el, ...r.mirrors]) {
+      if (r.type === 'text') el.textContent = v;
+      else if (r.type === 'rich') el.innerHTML = v;
+      else if (r.type === 'link') { el.textContent = v.text; v.href ? el.setAttribute('href', v.href) : el.removeAttribute('href'); }
+      else if (r.type === 'image') for (const a of ['src', 'alt', 'width', 'height']) v[a] ? el.setAttribute(a, v[a]) : el.removeAttribute(a);
+    }
+    if (S.sel?.region === r) select(S.sel); else renderBar();
   }
 
   function markDirty(r, on) {
@@ -612,6 +791,7 @@
     const hit = locate(e.target);
     // Links and buttons on the page must not navigate while editing.
     if (e.target.closest('a, button, [type=submit]')) e.preventDefault();
+    if (S.drawer) { S.drawer = false; if (!hit) renderBar(); }
     if (hit) {
       if (!S.sel || S.sel.el !== hit.el) select(hit);
     } else {
@@ -656,7 +836,8 @@
   document.addEventListener('keydown', (e) => {
     if (S.mode !== 'edit' && S.mode !== 'preview') return;
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') { e.preventDefault(); publish(); return; }
-    if (e.key === 'Escape') { if (S.panel) closePanel(); else { document.activeElement?.blur?.(); select(null); } return; }
+    if ((e.metaKey || e.ctrlKey) && e.key === '\\') { e.preventDefault(); if (narrow()) { S.drawer = !S.drawer; renderBar(); } else toggleSide(); return; }
+    if (e.key === 'Escape') { if (S.panel) closePanel(); else if (S.drawer) { S.drawer = false; renderBar(); } else { document.activeElement?.blur?.(); select(null); } return; }
     if (!editing()) return;
     const hit = locate(e.target);
     if (!hit) return;
@@ -837,7 +1018,7 @@
   }
 
   // ---------------------------------------------------------------- panels
-  function closePanel() { ui.panel?.remove(); ui.panel = null; S.panel = null; }
+  function closePanel() { const was = S.panel; ui.panel?.remove(); ui.panel = null; S.panel = null; if (was) renderBar(); }
 
   function panelShell(title) {
     closePanel();
@@ -854,6 +1035,8 @@
     if (S.panel === kind) { closePanel(); return; }
     if (kind === 'history') await historyPanel(); else if (kind === 'agent') await agentPanel(); else await teamPanel();
     S.panel = kind;
+    if (narrow()) S.drawer = false;
+    renderBar();
   }
 
   async function historyPanel() {
@@ -1025,6 +1208,7 @@
     S.mode = mode;
     if (mode === 'preview') { select(null); setEditable(false); }
     else setEditable(true);
+    applyLayout(true);
     renderBar();
   }
 
@@ -1047,7 +1231,7 @@
     if (DEMO && !demo.published) demo.published = captureState();
     S.mode = 'edit';
     setEditable(true);
-    document.body.classList.add('srcs-pad');
+    applyLayout(true);
     const url = new URL(location.href);
     if (!url.searchParams.has('edit')) { url.searchParams.set('edit', ''); history.replaceState(history.state, '', url); }
     ui.toast?.remove();
@@ -1064,7 +1248,7 @@
     select(null);
     setEditable(false);
     S.mode = 'idle';
-    document.body.classList.remove('srcs-pad');
+    applyLayout(false);
     const url = new URL(location.href);
     url.searchParams.delete('edit');
     history.replaceState(history.state, '', url);
@@ -1074,7 +1258,7 @@
   async function signInAgain() {
     auth.clear();
     const ok = await dialog({ title: 'Please sign in again', body: 'Your session has ended. Sign in to keep editing.', ok: 'Sign in', cancel: 'Cancel' });
-    if (ok) location.href = loginUrl(); else { setEditable(false); S.mode = 'off'; clearUi(); }
+    if (ok) location.href = loginUrl(); else { setEditable(false); S.mode = 'off'; applyLayout(false); clearUi(); }
   }
 
   async function signOut() {
