@@ -11,6 +11,8 @@ for (const p of ['playwright', '/opt/npm-tools/node_modules/playwright', '/opt/n
 }
 
 const log = (...a) => console.log('✓', ...a);
+// Polls until the text matches (the tools panel redraws once per frame while typing).
+const textMatch = async (loc, re, ms = 3000) => { const end = Date.now() + ms; let t = ''; while (Date.now() < end) { t = await loc.textContent(); if (re.test(t)) return t; await new Promise((r) => setTimeout(r, 50)); } assert.match(t, re); };
 await start();
 const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] });
 const errors = [];
@@ -68,9 +70,17 @@ try {
   await page.keyboard.type('Dinner by the river, six nights a week');
   await page.keyboard.press('Enter'); // must not add a line
   assert.equal((await h1.textContent()).trim(), 'Dinner by the river, six nights a week');
-  assert.match(await bar.textContent(), /1 change/);
-  assert.match(await bar.textContent(), /\/60/);
+  await textMatch(bar, /1 change/);
+  await textMatch(bar, /\/60/);
   log('plain text edit + counter');
+
+  // undo / redo across the whole editor
+  await page.keyboard.press('ControlOrMeta+z');
+  assert.equal((await h1.textContent()).trim(), 'Seasonal plates and local wine');
+  await textMatch(page.locator('.bar .count'), /No changes/);
+  await page.keyboard.press('ControlOrMeta+Shift+z');
+  assert.equal((await h1.textContent()).trim(), 'Dinner by the river, six nights a week');
+  log('undo and redo a whole typing burst');
 
   // multiline text
   const hours = page.locator('[data-cms="hours"]');
@@ -106,6 +116,21 @@ try {
   assert.doesNotMatch(await rich.innerHTML(), /color:red/);
   log('rich text bold + clean paste');
 
+  // rich text: link a word with Ctrl/⌘+K
+  await page.evaluate(() => {
+    const el = document.querySelector('[data-cms="about-body"]');
+    const node = [...el.childNodes].find((n) => n.nodeType === 3 && n.textContent.includes('valley'));
+    const i = node.textContent.indexOf('valley');
+    const r = document.createRange(); r.setStart(node, i); r.setEnd(node, i + 6);
+    el.focus(); const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+  });
+  await page.keyboard.press('ControlOrMeta+k');
+  const linkInput = page.locator('.pop input[aria-label="Link address"]');
+  await linkInput.fill('/about.html');
+  await linkInput.press('Enter');
+  assert.match(await rich.innerHTML(), /<a href="\/about.html">valley<\/a>/);
+  log('rich text link with keyboard shortcut');
+
   // link
   await page.locator('[data-cms="book-cta"]').click();
   const hrefInput = page.locator('.pop input[aria-label="Button link"]');
@@ -131,11 +156,15 @@ try {
   assert.equal(state.uploads.get('1') > 0, true);
   log('image optimized and uploaded');
 
-  const count = await page.locator('.bar .count').textContent();
-  assert.match(count, /7 changes/, count);
+  await textMatch(page.locator('.bar .count'), /7 changes/);
 
-  // publish
+  // publish: review first
   await page.locator('.bar .btn.primary').click();
+  await page.locator('.dialog .chg').first().waitFor();
+  assert.equal(await page.locator('.dialog .chg').count(), 7);
+  assert.match(await page.locator('.dialog').textContent(), /Seasonal/);
+  log('review lists every change with before and after');
+  await page.locator('.dialog button.go').click();
   await page.locator('.pill.busy').waitFor();
   await page.locator('.pill.live').waitFor({ timeout: 20000 });
   assert.match(await page.locator('.bar .count').textContent(), /No changes/);
@@ -147,6 +176,7 @@ try {
   assert.match(headFiles['about.html'], /\(707\) 555-0100/);
   assert.match(html, /<(b|strong)>We\s*<\/(b|strong)>/);
   assert.match(html, /Pasted words\./);
+  assert.match(html, /<a href="\/about.html">valley<\/a>/);
   assert.match(html, /href="https:\/\/book.example.test\/demo">Reserve a table<\/a>/);
   assert.match(html, /<li><strong data-cms-field="name">Soup<\/strong> <span data-cms-field="price">\$8<\/span><\/li>\n    <li><strong data-cms-field="name">Stew<\/strong>/);
   assert.match(html, /src="https:\/\/cdn.example.test\/u\/1.webp" alt="Patio at dusk" width="2" height="2"/);
@@ -191,6 +221,7 @@ try {
   await page.keyboard.press('End');
   await page.keyboard.type(' ext 2');
   await page.locator('.bar .btn.primary').click();
+  await page.locator('.dialog button.go').click();
   await page.locator('.dialog', { hasText: 'This page changed' }).waitFor();
   await page.locator('.dialog button', { hasText: 'Not now' }).click();
   log('stale page publish is refused with a reload prompt');
@@ -217,6 +248,25 @@ try {
   await page.waitForTimeout(300);
   assert.ok((await bar.boundingBox()).width >= 260, 'expands again');
   log('left tools panel: list, collapse, expand');
+
+  // drafts: leaving edit mode puts the published page back; editing again offers the changes back
+  await page.locator('.bar button', { hasText: 'Done editing' }).click();
+  await page.locator('.dialog button.go').click();
+  await page.locator('.fab').waitFor();
+  assert.doesNotMatch(await phone.textContent(), /ext 2/);
+  await page.locator('.fab').click();
+  await page.locator('.dialog', { hasText: 'Pick up where you left off' }).waitFor();
+  await page.locator('.dialog button.go').click();
+  assert.match(await phone.textContent(), /ext 2/);
+  assert.match(await page.locator('.bar .count').textContent(), /1 change/);
+  log('unpublished changes are kept on the device and restored');
+
+  // discard is one undoable step
+  await page.locator('.bar button', { hasText: 'Discard all changes' }).click();
+  assert.match(await page.locator('.bar .count').textContent(), /No changes/);
+  await page.locator('.toast button', { hasText: 'Undo' }).click();
+  assert.match(await page.locator('.bar .count').textContent(), /1 change/);
+  log('discard, then undo the discard');
 
   // mobile layout: tools open as a drawer
   await page.setViewportSize({ width: 390, height: 844 });

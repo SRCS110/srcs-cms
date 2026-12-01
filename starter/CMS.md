@@ -9,6 +9,7 @@ This site is connected to the SRCS editor. Clients edit at `https://{{PRIMARY_DO
 - `data-cms-global="phone"`: the same detail on many pages; one edit updates every page.
 - Lists: the container gets `data-cms-type="list"`; each direct child is an item; editable parts inside items use `data-cms-field="name"` (with `data-cms-type` if not text).
 - `data-cms-label="services list"`: friendly name shown in the editor.
+- `data-cms-section="Services"` on a section (optional): names the group in the editor's page list. Without it the editor uses the section's `aria-label`, first heading or id.
 - Never mark `<head>`, nav structure, scripts, schema JSON-LD, or anything inside another editable area.
 - Text areas that need line breaks need `white-space: pre-line` in CSS.
 - Every page with editable areas needs the loader before `</body>`:
