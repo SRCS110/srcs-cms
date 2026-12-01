@@ -8,7 +8,7 @@ A chat assistant, powered by Claude, that answers visitors' questions about a bu
 | `addon` | Added to a site SRCS built and hosts, linked to its CMS site | The client, from the editor's **Assistant** panel |
 
 ```
-visitor ── agent.js ──► cms.srcs.online/api/agent ──► Claude API
+visitor ── agent.js ──► cms.srcsdesign.com/api/agent ──► Claude API
                                  │
                                  ├── Supabase: agents, agent_conversations, agent_messages, agent_leads
                                  └── Resend: new-lead email to the business
@@ -17,7 +17,7 @@ visitor ── agent.js ──► cms.srcs.online/api/agent ──► Claude API
 ## Embed
 
 ```html
-<script src="https://cms.srcs.online/agent.js" data-agent="KEY" async></script>
+<script src="https://cms.srcsdesign.com/agent.js" data-agent="KEY" async></script>
 ```
 
 Open it from any button or link with `data-agent-open` (corner chat) or `data-agent-open="full"` (full screen), e.g. `<a href="#chat" data-agent-open="full">Chat with us</a>`; visiting a page with `#chat` opens it full screen; or call `window.SRCSAgent.open({ full: true })`. Visitors can also expand the corner chat to full screen.
@@ -50,7 +50,7 @@ Per-agent columns only SRCS changes: `domains`, `model` (default `AGENT_MODEL`),
 | Variable | Value | Secret |
 | --- | --- | --- |
 | `ANTHROPIC_API_KEY` | Claude API key, from a workspace used only for assistants, with a monthly spend limit | **yes** |
-| `RESEND_API_KEY` | Same Resend key as srcs.online, for lead and alert emails | **yes** |
+| `RESEND_API_KEY` | Same Resend key as srcsdesign.com, for lead and alert emails | **yes** |
 | `TURNSTILE_SITE_KEY` / `TURNSTILE_SECRET_KEY` | Cloudflare Turnstile widget for the human check. Add every assistant domain to its hostnames, or set `challenge=false` on that agent | secret key **yes** |
 | `AGENT_DISABLED` | `1` switches every assistant off at once | no |
 | `AGENT_LIMIT_GLOBAL_DAY` | Visitor messages per 24 h across all assistants. Default 2000 | no |
@@ -58,8 +58,8 @@ Per-agent columns only SRCS changes: `domains`, `model` (default `AGENT_MODEL`),
 | `AGENT_LIMIT_CONVERSATION` | Visitor messages per chat. Default 30 | no |
 | `AGENT_LIMIT_LEAD_EMAILS_DAY` | Lead emails per assistant per 24 h. Default 30 | no |
 | `AGENT_MODEL` / `AGENT_ALLOWED_MODELS` | Default and allow-list. Default `claude-haiku-5-5` only | no |
-| `AGENT_ALERT_EMAIL` | Where limit alerts go. Default `admin@srcs.online` | no |
-| `AGENT_FROM` | Sender. Default `Website assistant <hello@srcs.online>` | no |
+| `AGENT_ALERT_EMAIL` | Where limit alerts go. Default `admin@srcsdesign.com` | no |
+| `AGENT_FROM` | Sender. Default `Website assistant <hello@srcsdesign.com>` | no |
 
 Per agent (Supabase `agents`): `monthly_message_cap` (default 3000), `daily_message_cap` (300), `challenge` (true), `active`.
 

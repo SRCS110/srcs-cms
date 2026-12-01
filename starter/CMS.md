@@ -12,11 +12,11 @@ This site is connected to the SRCS editor. Clients edit at `https://{{PRIMARY_DO
 - Never mark `<head>`, nav structure, scripts, schema JSON-LD, or anything inside another editable area.
 - Text areas that need line breaks need `white-space: pre-line` in CSS.
 - Every page with editable areas needs the loader before `</body>`:
-  `<script src="https://cms.srcs.online/loader.js" data-site="{{SITE_KEY}}" defer></script>`
+  `<script src="https://cms.srcsdesign.com/loader.js" data-site="{{SITE_KEY}}" defer></script>`
 
 ## AI assistant add-on
 If the client has the assistant add-on, add before `</body>` on every page:
-  `<script src="https://cms.srcs.online/agent.js" data-agent="{{SITE_KEY}}" async></script>`
+  `<script src="https://cms.srcsdesign.com/agent.js" data-agent="{{SITE_KEY}}" async></script>`
 and create its `agents` row (see srcs-cms `docs/AGENTS.md`). The client manages it from **Assistant** in the editor.
 
 Check the markup with `node <srcs-cms>/tools/check-site.mjs .` before pushing.

@@ -9,7 +9,7 @@ export default endpoint({ methods: ['POST'], cors: 'cms' }, async (req, res) => 
   const returnTo = requireString(req.body.returnTo, 'return address', 2000);
   if (!urlOnSite(site, returnTo)) throw new HttpError(400, 'That return address isn’t part of this site');
 
-  const cms = process.env.CMS_ORIGIN || 'https://cms.srcs.online';
+  const cms = process.env.CMS_ORIGIN || 'https://cms.srcsdesign.com';
   const redirect = `${cms}/login.html?site=${encodeURIComponent(site.key)}&return=${encodeURIComponent(returnTo)}`;
   const { error } = await authClient().auth.signInWithOtp({ email, options: { shouldCreateUser: false, emailRedirectTo: redirect } });
   if (error) {

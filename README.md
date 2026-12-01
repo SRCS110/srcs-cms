@@ -3,7 +3,7 @@
 Inline editor for Sync Race Studios client sites. Clients open their site with `?edit`, sign in by email link, edit outlined areas in place, and press Publish. Each publish is one Git commit to the site's repo; Vercel redeploys it in about a minute. Sites stay plain static HTML.
 
 ```
-client site (loader.js) ──► cms.srcs.online/api ──► GitHub (commit) ──► Vercel (deploy)
+client site (loader.js) ──► cms.srcsdesign.com/api ──► GitHub (commit) ──► Vercel (deploy)
           │                        │
           └── images ──► Supabase Storage      Supabase (auth, sites, roles, audit log)
 ```
@@ -39,7 +39,7 @@ See `starter/CMS.md`. In short: `data-cms="key"` on an element makes it editable
 | `GITHUB_APP_ID` | The SRCS CMS GitHub App's ID | no |
 | `GITHUB_APP_PRIVATE_KEY` | The app's `.pem` contents | **yes** |
 | `GITHUB_INSTALLATION_ID` | Default installation (sites can override) | no |
-| `CMS_ORIGIN` | `https://cms.srcs.online` | no |
+| `CMS_ORIGIN` | `https://cms.srcsdesign.com` | no |
 
 AI assistants also need `ANTHROPIC_API_KEY` and `RESEND_API_KEY` (see `docs/AGENTS.md`).
 

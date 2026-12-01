@@ -1,5 +1,5 @@
 // POST { site } with the sign-in page's Supabase session → a pass for that one site.
-// Only the sign-in page on cms.srcs.online calls this.
+// Only the sign-in page on cms.srcsdesign.com calls this.
 import { endpoint, sendJson } from '../lib/http.js';
 import { requireUser, siteByKey, requireRole } from '../lib/db.js';
 import { mintSiteToken } from '../lib/session.js';

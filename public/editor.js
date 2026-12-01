@@ -1268,7 +1268,7 @@
     }
     auth.clear();
     S.regions.forEach((r) => { r.orig = current(r); });
-    // Also end the sign-in on cms.srcs.online, so this device needs a new email link.
+    // Also end the sign-in on cms.srcsdesign.com, so this device needs a new email link.
     location.replace(`${API}/login.html?signout=1`);
   }
 

@@ -1,4 +1,4 @@
-// Sign-in page only (cms.srcs.online):
+// Sign-in page only (cms.srcsdesign.com):
 //   POST { refresh_token }                 → a fresh Supabase session
 //   POST { logout: true } + Bearer session → ends that session and its refresh token
 //   POST { mfa: 'status' | 'enroll' | 'verify', factorId?, code? } + Bearer session
