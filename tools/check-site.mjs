@@ -63,7 +63,7 @@ for (const file of files(dir)) {
 
   walk(doc, (n, ctx) => {
     if (!n.tagName) return;
-    if (n.tagName === 'script' && /cms\.srcs\.online\/loader\.js/.test(attr(n, 'src') || '')) loader = n;
+    if (n.tagName === 'script' && /cms\.(srcsdesign\.com|srcs\.online)\/loader\.js/.test(attr(n, 'src') || '')) loader = n;
     const key = attr(n, 'data-cms');
     const g = attr(n, 'data-cms-global');
     const field = attr(n, 'data-cms-field');
