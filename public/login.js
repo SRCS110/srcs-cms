@@ -1,6 +1,6 @@
 /*! SRCS CMS sign-in page. Every editor signs in with an email link plus an
    authenticator-app code (set up on first sign-in).
-   The full sign-in lives only here, on cms.srcs.online. Client sites receive a
+   The full sign-in lives only here, on cms.srcsdesign.com. Client sites receive a
    pass that works for that one site for 12 hours; when it runs out, this page
    issues a new one without another email, as long as you're still signed in here. */
 (() => {

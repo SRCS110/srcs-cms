@@ -1,5 +1,5 @@
 /*! SRCS website assistant · Sync Race Studios
-   <script src="https://cms.srcs.online/agent.js" data-agent="your-key" async></script>
+   <script src="https://cms.srcsdesign.com/agent.js" data-agent="your-key" async></script>
    Optional: data-target="#el" renders the chat inside that element instead of a floating button.
              data-open opens the floating chat on load. data-font="..." sets the font.
    Open it from your own buttons or links:
